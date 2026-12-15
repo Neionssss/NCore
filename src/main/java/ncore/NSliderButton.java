@@ -24,16 +24,16 @@ public class NSliderButton extends NButton {
     }
 
     @Override
-    public void draw(GuiGraphicsExtractor context, double mouseX, double mouseY) {
-        roundedFill(context, x, y, width, height, isHovered(mouseX, mouseY) ? 0xFF555555 : 0xFF333333);
+    public void draw(GuiGraphicsExtractor ctx) {
+        roundedFill(ctx, x, y, width, height, isHovered(ctx.mouseX(), ctx.mouseY()) ? 0xFF333333 : 0xFF555555);
 
         int sliderX = (int) (x + (value - min) / (max - min) * width);
-        context.fill(sliderX - 2, y, sliderX + 2, y + height, 0xFFAAAAAA);
+        ctx.fill(sliderX - 2, y, sliderX + 2, y + height, 0xFFAAAAAA);
 
         String text = label + ": " + (int) value;
         int textX = x + width / 2;
         int textY = y + (height - mc.font.lineHeight) / 2;
-        context.centeredText(mc.font, text, textX, textY, Color.white.getRGB());
+        ctx.centeredText(mc.font, text, textX, textY, Color.white.getRGB());
     }
 
     @Override

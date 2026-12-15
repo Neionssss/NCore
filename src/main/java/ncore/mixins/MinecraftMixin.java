@@ -22,15 +22,15 @@ public abstract class MinecraftMixin {
     public LocalPlayer player;
 
     @Redirect(method = "onGameLoadFinished", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/telemetry/events/GameLoadTimesEvent;send(Lnet/minecraft/client/telemetry/TelemetryEventSender;)V"))
-    private void var021(GameLoadTimesEvent instance, TelemetryEventSender eventSender) {}
+    private void telemetryLoad(GameLoadTimesEvent instance, TelemetryEventSender eventSender) {}
 
     @Redirect(method = "onGameLoadFinished", at = @At(value = "INVOKE", target = "Ljava/lang/Runnable;run()V"))
-    private void var0223(Runnable instance) {
-        NCore.connect();
+    private void onFinish(Runnable instance) {
+        NCore.connectIf();
     }
 
     @Redirect(method = "clearClientLevel", at = @At(value = "INVOKE",target = "Lnet/minecraft/client/Minecraft;setScreenAndShow(Lnet/minecraft/client/gui/screens/Screen;)V"))
-    private void ss(Minecraft instance, Screen screen) {}
+    private void reconfigureScreen(Minecraft instance, Screen screen) {}
 
     @Inject(method = "handleKeybinds", at = @At("HEAD"), cancellable = true)
     private void fixIssue(CallbackInfo ci) {

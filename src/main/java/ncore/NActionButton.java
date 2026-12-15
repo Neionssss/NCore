@@ -9,9 +9,9 @@ import static ncore.NCore.mc;
 import static ncore.RenderUtils.roundedFill;
 
 public class NActionButton extends NButton {
-    private final String label;
+    public final String label;
     private final Runnable action;
-    private final Color color;
+    public Color color;
 
     public NActionButton(int x, int y, int width, int height, String label, Color color, Runnable action) {
         super(x, y, width, height, label);
@@ -21,12 +21,12 @@ public class NActionButton extends NButton {
     }
 
     @Override
-    public void draw(GuiGraphicsExtractor context, double mouseX, double mouseY) {
-        Color color2 = isHovered(mouseX, mouseY) ? color.darker() : color;
-        roundedFill(context, x, y, width, height, color2.getRGB());
+    public void draw(GuiGraphicsExtractor ctx) {
+        Color color2 = isHovered(ctx.mouseX(), ctx.mouseY()) ? color.darker() : color;
+        roundedFill(ctx, x, y, width, height, color2.getRGB());
         int textX = x + width / 2;
         int textY = y + (height - mc.font.lineHeight) / 2;
-        context.centeredText(mc.font, label, textX, textY, Color.white.getRGB());
+        ctx.centeredText(mc.font, label, textX, textY, Color.white.getRGB());
     }
 
     @Override

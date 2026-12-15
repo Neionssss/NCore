@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -58,18 +59,19 @@ public class TextUtils {
 
     private static FormattedCharSequence toFormattedCharSequence(FormattedText text) {
         List<FormattedCharSequence> parts = new ArrayList<>();
-        text.visit((FormattedText.StyledContentConsumer<Void>) (style, contents) -> {
+        FormattedText.StyledContentConsumer<@NotNull Object> consumer = (style, contents) -> {
             parts.add(FormattedCharSequence.forward(contents, style));
             return Optional.empty();
-        }, Style.EMPTY);
+        };
+        text.visit(consumer, new Object(), Style.EMPTY);
         return FormattedCharSequence.composite(parts);
     }
 
-    public static void sendMessage(String str) {
+    public static void info(String str) {
         mc.player.sendSystemMessage(Component.literal(str));
     }
 
-    public static void sendMessage(Component str) {
+    public static void info(Component str) {
         mc.player.sendSystemMessage(str);
     }
 }

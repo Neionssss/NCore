@@ -4,8 +4,8 @@ import io.netty.channel.ChannelFuture;
 import ncore.NActionButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -13,9 +13,6 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.awt.*;
 
@@ -30,17 +27,15 @@ public abstract class ConnectScreenMixin extends Screen {
     private @Nullable ChannelFuture channelFuture;
     @Shadow
     private volatile @Nullable Connection connection;
-    NActionButton cancel;
-    private int lastWidth = -1;
-    private int lastHeight = -1;
+    private NActionButton cancel;
 
     protected ConnectScreenMixin(Component title) {
         super(title);
     }
 
-    @Inject(method = "init", at = @At("HEAD"), cancellable = true)
-    private void init(CallbackInfo ci) {
-        ci.cancel();
+    @Override
+    protected void init() {
+        cancel = new NActionButton(width / 2 - 85, height / 2, 170, 20, "Cancel", Color.blue, this::disconnect);
     }
 
     private void disconnect() {
@@ -50,18 +45,13 @@ public abstract class ConnectScreenMixin extends Screen {
         }
 
         if (connection != null) connection.disconnect(Component.empty());
-        minecraft.setScreenAndShow(new DisconnectedScreen(null, Component.empty(), Component.literal("Cancelled")));
+        minecraft.setScreenAndShow(new TitleScreen());
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        if (width != lastWidth || height != lastHeight) {
-            lastHeight = height;
-            lastWidth = width;
-            cancel = new NActionButton(width / 2 - 75, height / 2, 150, 20, "Cancel", Color.BLUE, this::disconnect);
-        }
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
         drawWrappedText(context, font, status, width / 2, height / 2 - 30, width - 50);
-        cancel.draw(context,mouseX,mouseY);
+        cancel.draw(context);
     }
 
     @Override

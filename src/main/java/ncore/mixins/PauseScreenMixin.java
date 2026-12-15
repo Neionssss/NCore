@@ -1,13 +1,10 @@
 package ncore.mixins;
 
-import ncore.NActionButton;
-import ncore.NButton;
-import ncore.NSliderButton;
-import ncore.ButtonOption;
-import ncore.NCore;
+import ncore.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.*;
 import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
@@ -20,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,14 +26,14 @@ import static ncore.RenderUtils.drawLine;
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin extends Screen {
 
-    private int cWidth = -1;
-    private int cHeight = -1;
+    private final int btnHeight = 20;
+    private NActionButton acButton;
 
     protected PauseScreenMixin() {
         super(Component.empty());
     }
 
-    private Screen var55() {
+    private Screen sodiumScreen() {
         try {
             var clazz = Class.forName("net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen");
             var m = clazz.getDeclaredMethod("createScreen", Screen.class);
@@ -46,7 +43,7 @@ public abstract class PauseScreenMixin extends Screen {
         }
     }
 
-    private boolean var52() {
+    private boolean modMenuLoaded() {
         try {
             Class.forName("com.terraformersmc.modmenu.gui.ModsScreen");
             return true;
@@ -55,19 +52,18 @@ public abstract class PauseScreenMixin extends Screen {
         }
     }
 
-    private Screen var57(Screen parent) {
+    private Screen modMenuScreen(Screen parent) {
         try {
             var clazz = Class.forName("com.terraformersmc.modmenu.gui.ModsScreen");
             var ctor = clazz.getConstructor(Screen.class);
             return (Screen) ctor.newInstance(parent);
-
         } catch (Throwable t) {
             return null;
         }
     }
 
     @Inject(method = "init", at = @At("HEAD"), cancellable = true)
-    private void var012(CallbackInfo ci) {
+    private void init(CallbackInfo ci) {
         ci.cancel();
         NButton.clearAll();
         int startXLeft = width / 2 - 155;
@@ -78,52 +74,53 @@ public abstract class PauseScreenMixin extends Screen {
         List<ButtonOption> options = new ArrayList<>();
         options.add(new ButtonOption("options.skinCustomisation", () -> minecraft.setScreenAndShow(new SkinCustomizationScreen(this, settings))));
         options.add(new ButtonOption("options.sounds", () -> minecraft.setScreenAndShow(new SoundOptionsScreen(this, settings))));
-        options.add(new ButtonOption("options.video", () -> minecraft.setScreenAndShow(var55())));
+        options.add(new ButtonOption("options.video", () -> minecraft.setScreenAndShow(sodiumScreen())));
         options.add(new ButtonOption("options.controls", () -> minecraft.setScreenAndShow(new ControlsScreen(this, settings))));
         options.add(new ButtonOption("options.language", () -> minecraft.setScreenAndShow(new LanguageSelectScreen(this, settings, minecraft.getLanguageManager()))));
         options.add(new ButtonOption("options.chat.title", () -> minecraft.setScreenAndShow(new ChatOptionsScreen(this, settings))));
-        options.add(new ButtonOption("options.resourcepack", () -> minecraft.setScreenAndShow(new PackSelectionScreen(minecraft.getResourcePackRepository(), this::var56, minecraft.getResourcePackDirectory(), Component.translatable("resourcePack.title")))));
+        options.add(new ButtonOption("options.resourcepack", () -> minecraft.setScreenAndShow(new PackSelectionScreen(minecraft.getResourcePackRepository(), this::resourcePackMenu, minecraft.getResourcePackDirectory(), Component.translatable("resourcePack.title")))));
         options.add(new ButtonOption("options.accessibility.title", () -> minecraft.setScreenAndShow(new AccessibilityOptionsScreen(this, settings))));
 
-        if (var52()) options.add(new ButtonOption("Mods", () -> minecraft.setScreenAndShow(var57(this))));
+        if (modMenuLoaded()) options.add(new ButtonOption("Mods", () -> minecraft.gui.setScreen(modMenuScreen(this))));
 
         for (int i = 0; i < options.size(); i++) {
             ButtonOption opt = options.get(i);
             int x = (i % 2 == 0) ? startXLeft : startXRight;
             int btnY = y + (i / 2) * 24;
             var label = Component.translatable(opt.translationKey()).getString();
-            NButton.addButton(new NActionButton(x, btnY, 150, 20, label, Color.cyan.darker(), opt.action()));
+            NButton.addButton(new NActionButton(x, btnY, 150, btnHeight, label, Color.cyan.darker(), opt.action()));
         }
 
         var fovSet = settings.fov();
 
-        int sliderWidth = 160;
-        int sliderHeight = 20;
+        int sliderWidth = 170;
         int fovX = width / 2 - sliderWidth / 2;
-        int spaceAbove = height / 6 - 40;
-        int fovY = spaceAbove >= sliderHeight ? 40 : (int) (height / 1.5);
-        NButton.addButton(new NSliderButton(fovX, fovY, sliderWidth, sliderHeight, "FOV", 30, 110, fovSet.get(), val -> fovSet.set(val.intValue())));
+        boolean spaceAbove = (height / 6 - 40) >= btnHeight;
+        int fovY = spaceAbove ? 60 : (int) (height / 1.5);
+        NButton.addButton(new NSliderButton(fovX, fovY, sliderWidth, btnHeight, "FOV", 30, 110, fovSet.get(), fovSet::set));
+        int acY = spaceAbove ? 35 : fovY - 25;
+        acButton = new NActionButton(fovX, acY, sliderWidth, btnHeight, "Auto Connect Hypixel", NCore.autoConnect ? NButton.green : NButton.red, () -> {
+            NCore.acToggle();
+            acButton.color = NCore.autoConnect ? NButton.green : NButton.red;
+        });
+        NButton.addButton(acButton);
     }
 
-    private void var56(PackRepository resourcePackManager) {
+    private void resourcePackMenu(PackRepository resourcePackManager) {
         minecraft.options.updateResourcePacks(resourcePackManager);
-        minecraft.setScreenAndShow(this);
+        minecraft.gui.setScreen(this);
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void var051(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void var051(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         ci.cancel();
-        if (cHeight != height || cWidth != width) {
-            cWidth = width;
-            cHeight = height;
-            return;
-        }
 
+        float s = Math.max(Math.min(width, height) / 1080f, 0.5f);
+        graphics.fill(0,0, width / 31, height, Color.cyan.darker().getRGB());
         // play
-        graphics.fill(0,0, cWidth / 32, cHeight, Color.cyan.darker().getRGB());
-        int x1 = (int) (cWidth * 0.003);
-        int y1 = (int) (cHeight * 0.9);
-        int size = Math.min(cWidth, cHeight) / 20;
+        int x1 = (int) (width * 0.003);
+        int y1 = (int) (height * 0.9);
+        int size = Math.min(width, height) / 19;
         int colorExit = 0xFFFF4444;
 
         for (int i = 0; i < size; i++) {
@@ -132,13 +129,13 @@ public abstract class PauseScreenMixin extends Screen {
             int bottom = size - i / 2;
             graphics.fill(left, top, x1 + i, bottom, 0xFF44FF44);
         }
-       
+
         // rejoin
         int segments = 16;
         float cx = x1 + size / 2f;
         float cy = y1 + size / 2f;
         float radius = size * 0.45f;
-        float thickness = 4.0f;
+        float thickness = 4 * s;
         double startAngle = Math.toRadians(45);
         double endAngle = Math.toRadians(315);
 
@@ -168,15 +165,15 @@ public abstract class PauseScreenMixin extends Screen {
 
         drawLine(graphics, arrowX, arrowY, leftX, leftY, thickness, Color.green.getRGB());
         drawLine(graphics, arrowX, arrowY, rightX, rightY, thickness, Color.green.getRGB());
-        
+
         // exit
-        int yExit = (int) (cHeight * 0.95);
+        int yExit = (int) (height * 0.95);
         for (int i = 0; i < size; i++) {
             graphics.fill(i, yExit + i, x1 + i + 1, yExit + i + 1, colorExit); // \ диагональ \
             graphics.fill(size - i, yExit + i, x1 + (size - i) + 1, yExit + i + 1, colorExit); //  / диагональ /
         }
 
-        NButton.getButtons().forEach(btn -> btn.draw(graphics, mouseX, mouseY));
+        NButton.getButtons().forEach(btn -> btn.draw(graphics));
     }
     
     @Override
@@ -187,10 +184,13 @@ public abstract class PauseScreenMixin extends Screen {
         int buttonSize = minDimension / 20;
         double buttonX = width * 0.003;
 
-        if (isHovered(event, buttonX, height * 0.01, buttonSize)) minecraft.setScreenAndShow(null);
+        if (isHovered(event, buttonX, height * 0.01, buttonSize)) minecraft.gui.setScreen(null);
 
         var conn = minecraft.getConnection().getConnection();
-        if (isHovered(event, buttonX, height * 0.95, buttonSize)) conn.disconnect(Component.literal("Left the game..."));
+        if (isHovered(event, buttonX, height * 0.95, buttonSize)) {
+            conn.disconnect(Component.empty());
+            minecraft.disconnect(new TitleScreen(), false);
+        }
 
         if (isHovered(event, buttonX, height * 0.9, buttonSize)) {
             conn.disconnect(Component.literal("Reconnecting..."));

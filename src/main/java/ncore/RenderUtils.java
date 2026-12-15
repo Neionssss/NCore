@@ -6,7 +6,6 @@ import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,8 +21,8 @@ public class RenderUtils {
         context.fill(x + 1, y + height - 1, x + width - 1, y + height, color);
     }
 
-    public static void highlightSlot(GuiGraphicsExtractor context, Slot slot, Color color) {
-        context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, color.getRGB());
+    public static void highlightSlot(GuiGraphicsExtractor context, int x, int y, Color color) {
+        context.fill(x, y, x + 16, y + 16, color.getRGB());
     }
 
     private static double interpolate(double now, double last) {

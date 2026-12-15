@@ -3,15 +3,20 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
 }
 
-val modVersion: String by project
-val minecraftVersion: String by project
-val loaderVersion: String by project
-val modName: String by project
+val modVersion="1.0.5"
+val minecraftVersion="26.4"
+val loomVersion="1.19-SNAPSHOT"
+val modName= "ncore"
+val loaderVersion = "0.20.1"
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
 
 repositories {
     maven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")

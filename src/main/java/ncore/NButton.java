@@ -5,6 +5,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
+import java.awt.*;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -13,8 +14,11 @@ import static ncore.NCore.mc;
 public abstract class NButton {
     protected int x, y, width, height;
     protected String label;
+    public static Color green = new Color(0,150,0);
+    public static Color red = new Color(200, 0, 0);
 
     private static final Set<NButton> buttons = ConcurrentHashMap.newKeySet();
+    private long lClicked = 0L;
 
     public NButton(int x, int y, int width, int height, String label) {
         this.x = x;
@@ -36,7 +40,7 @@ public abstract class NButton {
         buttons.add(btn);
     }
 
-    public abstract void draw(GuiGraphicsExtractor context, double mouseX, double mouseY);
+    public abstract void draw(GuiGraphicsExtractor ctx);
 
     protected abstract void onClick(final MouseButtonEvent event);
 
@@ -45,9 +49,10 @@ public abstract class NButton {
     public void mouseReleased(final MouseButtonEvent event) {}
 
     public boolean mouseClicked(final MouseButtonEvent event) {
-        if (event.button() == 0 && isHovered(event.x(), event.y())) {
+        if (event.isLeftMouse() && isHovered(event.x(), event.y()) && System.currentTimeMillis() - lClicked > 1000) {
+            lClicked = System.currentTimeMillis();
             onClick(event);
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             return true;
         }
         return false;

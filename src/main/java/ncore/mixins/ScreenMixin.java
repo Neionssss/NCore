@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ScreenMixin {
 
     @Inject(method = "extractPanorama", at = @At(value = "HEAD"), cancellable = true)
-    private void var920(GuiGraphicsExtractor graphics, float a, CallbackInfo ci) {
+    private void var920(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         ci.cancel();
     }
 }
